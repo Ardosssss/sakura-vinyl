@@ -1,0 +1,73 @@
+//! Sakura Vinyl – nativer Teil: Fenster, Tray, Bibliothek, Spotify, Systemstatus.
+mod credentials;
+mod error;
+mod library;
+mod media;
+mod settings;
+mod spotify;
+mod system;
+mod tray;
+mod window;
+
+use tauri::Manager;
+use tauri_plugin_autostart::MacosLauncher;
+
+#[allow(clippy::missing_panics_doc)]
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| window::summon(app)))
+        .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec!["--autostart"])))
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
+        .manage(spotify::Spotify::new())
+        .manage(window::WindowState::default())
+        .setup(|app| {
+            tray::create(app.handle())?;
+            window::restore(app.handle());
+            // Fensterlage gebündelt sichern, damit sie auch einen Absturz übersteht
+            let handle = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                loop {
+                    tokio::time::sleep(std::time::Duration::from_secs(3)).await;
+                    window::save(&handle);
+                }
+            });
+            // Sicherheitsnetz: Falls die Oberfläche nicht startet, das Fenster trotzdem zeigen.
+            let handle = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                tokio::time::sleep(std::time::Duration::from_secs(20)).await;
+                if let Some(w) = handle.get_webview_window("main") {
+                    if !w.is_visible().unwrap_or(true) && !std::env::args().any(|a| a == "--autostart") {
+                        let _ = w.show();
+                    }
+                }
+            });
+            Ok(())
+        })
+        .on_window_event(window::on_event)
+        .invoke_handler(tauri::generate_handler![
+            settings::settings_load,
+            settings::settings_save,
+            library::library_scan,
+            media::media_state,
+            media::media_command,
+            spotify::spotify_status,
+            spotify::spotify_connect,
+            spotify::spotify_cancel,
+            spotify::spotify_disconnect,
+            spotify::spotify_player,
+            spotify::spotify_queue,
+            spotify::spotify_devices,
+            spotify::spotify_command,
+            system::system_hardware,
+            system::system_power,
+            tray::tray_language,
+            window::window_monitors,
+            window::window_apply,
+            window::window_ready,
+            window::window_behavior,
+            window::app_quit,
+        ])
+        .run(tauri::generate_context!())
+        .expect("Sakura Vinyl konnte nicht gestartet werden");
+}

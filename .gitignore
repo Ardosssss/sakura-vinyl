@@ -1,0 +1,28 @@
+# Abhängigkeiten und Build
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Portable Werkzeuge, heruntergeladene Quelldaten, Renderergebnisse
+.toolchain/
+.assets-src/
+.render/
+.shots/
+
+# Lokale Konfiguration
+.env
+.env.*
+!.env.example
+*.log
+
+# Python-Zwischendateien, enthalten lokale Pfade
+__pycache__/
+*.pyc
+
+# System und Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Sakura Vinyl",
+  "version": "1.0.0",
+  "identifier": "app.sakuravinyl.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Sakura Vinyl",
+        "width": 1280,
+        "height": 720,
+        "minWidth": 640,
+        "minHeight": 400,
+        "visible": false,
+        "backgroundColor": "#14100d",
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self' 'wasm-unsafe-eval'",
+        "worker-src": "'self' blob:",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data: blob: asset: http://asset.localhost https://i.scdn.co https://*.spotifycdn.com",
+        "media-src": "'self' blob: asset: http://asset.localhost",
+        "connect-src": "'self' blob: data: ipc: http://ipc.localhost asset: http://asset.localhost",
+        "object-src": "'none'",
+        "base-uri": "'none'",
+        "frame-ancestors": "'none'"
+      },
+      "assetProtocol": { "enable": true, "scope": [] }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "category": "Music",
+    "publisher": "Sakura Vinyl contributors",
+    "copyright": "MIT License",
+    "license": "MIT",
+    "licenseFile": "../LICENSE",
+    "shortDescription": "Ein ruhiges Fenster nach Kyoto mit 3D-Plattenspieler",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico"],
+    "resources": { "../THIRD_PARTY_LICENSES.md": "THIRD_PARTY_LICENSES.md" },
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "nsis": { "installMode": "currentUser", "languages": ["German", "English"], "displayLanguageSelector": false }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "source": "https://polyhaven.com",
+  "license": "CC0-1.0",
+  "note": "Alle hier aufgeführten Assets stammen von Poly Haven (CC0). Sie werden nur zum Rendern bzw. Backen verwendet und nicht im Repository mitgeliefert.",
+  "models": {
+    "resolution": "2k",
+    "items": {
+      "rock_moss_set_01": "Teichufer, Gartenfelsen",
+      "rock_moss_set_02": "Teichufer, Gartenfelsen",
+      "fern_02": "Farne unter den Bäumen"
+    }
+  },
+  "hdris": {
+    "resolution": "8k",
+    "items": {
+      "belfast_sunset_puresky": "Himmel am Morgen",
+      "kloofendal_38d_partly_cloudy_puresky": "Himmel am Mittag",
+      "kloppenheim_06_puresky": "Himmel bei Sonnenuntergang",
+      "kloofendal_overcast_puresky": "Bedeckter Himmel"
+    }
+  },
+  "textures": {
+    "resolution": "2k",
+    "items": {
+      "sakura_bark": "Kirschrinde",
+      "trident_maple_bark": "Ahornrinde",
+      "forrest_ground_01": "Moosboden",
+      "gravel_floor_02": "Kiesweg",
+      "granular_concrete": "Granit (Laternen, Trittsteine)",
+      "white_plaster_02": "Tempelwände",
+      "weathered_planks": "Tempelholz, Brücke",
+      "lacquered_cherry_wood": "Albumständer"
+    }
+  },
+  "textures_hi": {
+    "resolution": "4k",
+    "items": {
+      "walnut_veneer_02": "Tischplatte",
+      "black_walnut_veneer_02": "Zarge des Plattenspielers"
+    }
+  }
+}
