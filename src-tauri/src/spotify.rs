@@ -26,7 +26,9 @@ use tokio::{
 };
 use url::Url;
 
+/// Eintrag der ausgelieferten App; andere Kennungen (Prüfprogramme) bekommen einen eigenen.
 const TARGET: &str = "SakuraVinyl/spotify";
+const APP_ID: &str = "app.sakuravinyl.desktop";
 const PORT: u16 = 43897;
 const SCOPES: &str = "user-read-playback-state user-modify-playback-state user-read-currently-playing";
 /// Refresh-Tokens gelten laut Spotify fest 180 Tage ab Anmeldung.
@@ -161,10 +163,19 @@ async fn wait_for_code(listener: &TcpListener, state: &str) -> Result<String> {
     }
 }
 
+fn target_for(app_id: &str) -> String {
+    if app_id == APP_ID {
+        TARGET.into()
+    } else {
+        format!("SakuraVinyl/{app_id}/spotify")
+    }
+}
+
 impl Spotify {
-    pub fn new() -> Self {
-        let mut s = Self::with("https://accounts.spotify.com", "https://api.spotify.com/v1", TARGET);
-        let stored = credentials::load(TARGET).ok().flatten().and_then(|t| serde_json::from_str(&t).ok());
+    pub fn new(app_id: &str) -> Self {
+        let target = target_for(app_id);
+        let mut s = Self::with("https://accounts.spotify.com", "https://api.spotify.com/v1", &target);
+        let stored = credentials::load(&target).ok().flatten().and_then(|t| serde_json::from_str(&t).ok());
         s.session = Mutex::new(Session { stored, ..Default::default() });
         s
     }
@@ -496,6 +507,13 @@ mod tests {
         let sp = Spotify::with(base, base, &format!("SakuraVinyl/test-{name}-{}", std::process::id()));
         sp.session.lock().await.stored = Some(Stored { client_id: "c".repeat(32), refresh_token: "alt".into(), authorized_at: 1 });
         sp
+    }
+
+    #[test]
+    fn other_builds_never_see_the_real_login() {
+        let conf: Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        assert_eq!(target_for(conf["identifier"].as_str().unwrap()), "SakuraVinyl/spotify");
+        assert_eq!(target_for("app.sakuravinyl.test"), "SakuraVinyl/app.sakuravinyl.test/spotify");
     }
 
     #[tokio::test]

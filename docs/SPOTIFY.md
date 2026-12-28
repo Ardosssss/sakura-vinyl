@@ -62,7 +62,7 @@ Spotify, andere Streamingdienste und Browser werden dort ignoriert (`src-tauri/s
 ## Was geprüft ist und was nicht
 
 Anmeldung, Erneuerung, Abmeldung, Wartezeiten und Fehlerfälle laufen als automatische Tests gegen einen nachgebauten Server
-(`src-tauri/src/spotify.rs`). **Mit einem echten Spotify-Konto wurde die Verbindung noch nicht getestet**, weil dafür eine Client-ID
-und ein Premium-Konto nötig sind.
+(`src-tauri/src/spotify.rs`). Mit einem echten Premium-Konto laufen Anmeldung, Anzeige, Pause, Weiter und Lautstärke im Alltag
+(Rückmeldung aus der Benutzung). **Noch nicht mit einem echten Konto geprüft** sind die Erneuerung über längere Zeit und die Fehlerfälle.
 
 Spotify ist eine Marke der Spotify AB. Dieses Projekt steht in keiner Verbindung zu Spotify.

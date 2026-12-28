@@ -25,7 +25,8 @@ Stand: 28.12.2026. `[x]` erledigt, `[~]` in Arbeit, `[ ]` offen.
 - [x] Demo-Modus mit eigener, am Computer erzeugter Musik und sechs Covern
 - [x] Lokale Bibliothek, Windows-Mediensteuerung für lokale Player
 - [x] Spotify: Anmeldung mit PKCE, Steuerung, Geräte, Warteschlange (gegen einen nachgebauten Server getestet)
-- [ ] Spotify mit echtem Konto (braucht Client-ID und Premium)
+- [x] Spotify mit echtem Konto (Anmeldung, Anzeige, Steuerung; Rückmeldung aus der Benutzung)
+- [x] Plattenwechsel im Spotify-Modus: Knopf in der Leiste und Wechsel nach der Uhr
 
 ## Phase 6: Natur, Wetter, Jahres- und Tageszeiten
 - [x] Blüten, Laub, Schnee, Regen, Tropfen, Nebel, Wolken, Vögel, Glühwürmchen, Laternen, Lichtflecken

@@ -112,12 +112,12 @@ Geprüft am 28. Dezember 2026 auf einem Surface Laptop Studio 2 (Intel Core i7-1
 - Neuaufbau der Szene nach einem Ausfall des Grafiktreibers, im Browser nachgestellt
 - Eigene Musik aus Ordnern mit Sonderzeichen, Demo-Modus, Plattenwechsel samt schnellem Überspringen
 - Drei Bildschirme gleichzeitig (3440 × 1440, 2560 × 1440 und 2400 × 1600 bei 150 %): Vollbild und Desktop-Hintergrund auf jedem davon
+- Spotify mit einem echten Premium-Konto: Anmeldung, Titel und Cover, Pause, Weiter und Lautstärke (Rückmeldung aus der Benutzung, keine automatische Prüfung)
 - Alle Jahreszeiten, Tageszeiten und Wetterlagen sowie die Bildformate 4:3 bis 32:9, im Browser nachgestellt
 
 **Noch nicht geprüft:**
 
-- **Spotify mit einem echten Konto.** Anmeldung, Erneuerung und Fehlerfälle laufen nur gegen einen nachgebauten Server. Dafür braucht es eine eigene Client-ID
-  und Spotify Premium.
+- **Spotify über längere Zeit.** Die Erneuerung der Anmeldung und die Fehlerfälle laufen nur gegen einen nachgebauten Server.
 - **Die Windows-Mediensteuerung mit einem echten Player** wie VLC oder foobar2000. Getestet ist nur die Liste der erlaubten Player.
 - **Bildschirme im laufenden Betrieb an- und abstecken.** Der Rückfall auf einen vorhandenen Bildschirm ist eingebaut, aber nur als Einheitentest geprüft.
 - **Eigene Grafikkarten** von NVIDIA und AMD und damit die Stufen «Hoch» und «Ultra» in ihrer vollen Auflösung.

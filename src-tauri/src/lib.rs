@@ -14,12 +14,13 @@ use tauri_plugin_autostart::MacosLauncher;
 
 #[allow(clippy::missing_panics_doc)]
 pub fn run() {
+    let context = tauri::generate_context!();
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| window::summon(app)))
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, Some(vec!["--autostart"])))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
-        .manage(spotify::Spotify::new())
+        .manage(spotify::Spotify::new(&context.config().identifier))
         .manage(window::WindowState::default())
         .setup(|app| {
             tray::create(app.handle())?;
@@ -68,6 +69,6 @@ pub fn run() {
             window::window_behavior,
             window::app_quit,
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("Sakura Vinyl konnte nicht gestartet werden");
 }
