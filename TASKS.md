@@ -44,8 +44,9 @@ Stand: 28.12.2026. `[x]` erledigt, `[~]` in Arbeit, `[ ]` offen.
 
 ## Phase 9: Installer, Dokumentation, Release
 - [x] README, Installationsanleitung, Lizenzliste, Spotify-, Architektur- und Asset-Dokumentation
-- [x] Prüfungen für GitHub Actions (noch nie auf GitHub gelaufen)
-- [~] NSIS-Installer bauen, installieren, deinstallieren (geprüft; wird mit den endgültigen Bildern noch einmal gebaut)
+- [x] Prüfungen auf GitHub Actions, Vorschau im Browser über GitHub Pages
+- [x] NSIS-Installer bauen, installieren, deinstallieren
+- [x] Veröffentlichung auf GitHub
 
 ## Ideen für später
 - Signierter Installer (braucht ein kostenpflichtiges Zertifikat)
