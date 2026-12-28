@@ -117,6 +117,23 @@ await check('Leiste erscheint bei Mausbewegung und verschwindet nach drei Sekund
   const s = (Date.now() - t) / 1000;
   assert.ok(s > 2.4 && s < 4.4, `verschwand nach ${s.toFixed(1)} s`);
 });
+await check('Spotify-Modus: Titel lassen die Szene in Ruhe, der Knopf wechselt die Platte', async () => {
+  const song = (n) => page.evaluate((id) => globalThis.__sakura.usePlayer.setState({ track: { id, title: id, artist: 'Test', album: id, albumId: id, cover: null, duration: 200, links: { track: 'https://open.spotify.com/' } }, playing: true }), `titel-${n}`);
+  await page.evaluate(() => globalThis.__sakura.useSettings.getState().set({ source: 'spotify' }));
+  await song(1);
+  await song(2);
+  await page.waitForTimeout(400);
+  const s = await ui();
+  assert.deepEqual([s.track, s.changing, s.disc], ['titel-2', false, 'spotify']);
+  await page.mouse.move(420, 260);
+  await page.mouse.move(440, 270);
+  await page.getByRole('button', { name: 'Platte jetzt wechseln' }).click();
+  await until(() => globalThis.__sakura.director.changing, null, 2000);
+  await until(() => !globalThis.__sakura.director.changing, null, 12_000);
+  assert.match((await ui()).disc, /^spotify:/);
+  await page.evaluate(() => globalThis.__sakura.useSettings.getState().set({ source: 'demo' }));
+  await until(() => globalThis.__sakura.usePlayer.getState().track?.id.startsWith('demo:'));
+});
 await check('Szene baut sich nach verlorenem Grafikkontext neu auf, die Musik läuft weiter', async () => {
   await page.evaluate(() => {
     const { stage, usePlayer, player } = globalThis.__sakura;

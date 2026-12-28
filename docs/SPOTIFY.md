@@ -27,18 +27,22 @@ Sollen weitere Personen deine Client-ID benutzen, trägst du sie im Dashboard un
 ## Warum Spotify-Titel keinen Plattenwechsel auslösen
 
 Die [Spotify Developer Policy](https://developer.spotify.com/policy) (Abschnitt III) verbietet, Aufnahmen mit visuellen Medien zu
-synchronisieren. Ein Plattenwechsel, der bei jedem Spotify-Titel automatisch abläuft, wäre genau das. Deshalb gilt:
+synchronisieren. Ausnahmen für Animationen nennt sie nicht. Ein Plattenwechsel, der bei jedem Spotify-Titel automatisch abläuft, fällt nach unserer
+Auslegung darunter. Deshalb gilt:
 
 | Regel von Spotify | Umsetzung |
 | --- | --- |
-| Keine Synchronisation mit Bildmaterial | Titelwechsel, Pause und Fortschritt lösen im Spotify-Modus nichts in der 3D-Szene aus. Die Platte dreht sich rein dekorativ (abschaltbar). Einen Wechsel gibt es nur auf Knopfdruck, mit neutraler Hülle. |
+| Keine Synchronisation mit Bildmaterial | Titelwechsel, Pause und Fortschritt lösen im Spotify-Modus nichts in der 3D-Szene aus. Die Platte dreht sich rein dekorativ (abschaltbar). Gewechselt wird auf Knopfdruck oder nach der Uhr (Standard: alle 20 Minuten), immer mit neutraler Hülle. |
 | Cover nicht beschneiden, überlagern, animieren oder verzerren | Das Cover liegt als normales, unverändertes Bild vor dem Ständer. Es wird nie als 3D-Textur verwendet, und die Ecken sind höchstens 4 oder 8 Pixel gerundet. |
 | Herkunft nennen und zurückverlinken | Das Spotify-Logo steht bei jeder Titelanzeige. Titel, Album und Cover führen zu Spotify. |
 | Kein Herunterladen, kein Speichern von Inhalten | Titelangaben und Cover werden nur angezeigt und nicht gespeichert. |
 | Trennen muss einfach sein | **Verbindung trennen** löscht Anmeldung und Spotify-Daten sofort. |
 | Keine kommerzielle Streaming-Integration | Sakura Vinyl ist kostenlos, ohne Werbung und ohne Verkauf. |
 
-Den automatischen Plattenwechsel mit Covern gibt es bei der eigenen Musik und im Demo-Modus.
+Den Knopf findest du in der Steuerleiste (Schallplatte mit Pfeil) und unter **Musik › Spotify**. Dort stellst du auch ein, wie oft die Platte von selbst
+wechselt: alle 10, 20 oder 40 Minuten oder gar nicht. Der Zeitgeber kennt weder Titel noch Wiedergabe.
+
+Den Plattenwechsel bei jedem Titel, mit dem passenden Cover, gibt es bei der eigenen Musik und im Demo-Modus.
 
 Die Windows-Mediensteuerung wäre technisch ein Umweg um diese Regeln. Sie arbeitet deshalb mit einer Positivliste lokaler Player.
 Spotify, andere Streamingdienste und Browser werden dort ignoriert (`src-tauri/src/media.rs`).

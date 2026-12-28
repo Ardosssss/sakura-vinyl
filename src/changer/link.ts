@@ -6,6 +6,7 @@ import { neutralCover } from '../covers/demo';
 import type { TrackInfo } from '../playback/types';
 import { player, usePlayer } from '../state/player';
 import { useSettings, type Settings } from '../state/settings';
+import { useUi } from '../state/ui';
 import { Director } from './director';
 import type { Disc } from './machine';
 
@@ -22,6 +23,24 @@ export const SPOTIFY_DISC: Disc = { key: 'spotify', title: '', artist: '', cover
 function dressStack(tracks: TrackInfo[], current: string | null): void {
   const covers = [...new Set(tracks.map((t) => t.cover).filter((c): c is string => !!c && c !== current))];
   director.stack.forEach((s, i) => (s.cover = covers.length ? covers[i % covers.length]! : null));
+}
+
+let minutes = 0;
+let clock: ReturnType<typeof setInterval> | undefined;
+
+/**
+ * Wechsel im Spotify-Modus nach der Uhr. Der Zeitgeber kennt weder Titel noch Wiedergabe und
+ * wird von ihnen nie neu gestartet, damit nichts zur Musik synchron läuft (docs/SPOTIFY.md).
+ */
+function pace(every: number, restart = false): void {
+  if (every === minutes && !restart) return;
+  minutes = every;
+  clearInterval(clock);
+  clock = every ? setInterval(() => useUi.getState().visible && changeNeutral(), every * 60_000) : undefined;
+}
+
+function changeNeutral(): void {
+  director.request({ ...SPOTIFY_DISC, key: `spotify:${performance.now()}`, cover: neutralCover() });
 }
 
 export function linkChanger(): () => void {
@@ -44,8 +63,10 @@ export function linkChanger(): () => void {
         director.snap(SPOTIFY_DISC);
       }
       director.setPlaying(st.spotifySpin); // dekorativ, unabhängig von der Wiedergabe
+      pace(st.changer === 'off' ? 0 : Number(st.spotifyChange) || 0);
       return;
     }
+    pace(0);
 
     if (source !== s.source) {
       source = s.source;
@@ -88,12 +109,13 @@ export function linkChanger(): () => void {
     if (source !== 'spotify' && (jump > 4 || sameDisc)) director.recue();
   });
   const b = useSettings.subscribe(sync);
-  return () => (a(), b());
+  return () => (a(), b(), pace(0));
 }
 
 /** Wechsel von Hand auslösen (Spotify-Modus: rein dekorativ, Demo: Vorführung). */
 export function decorativeChange(): void {
   if (usePlayer.getState().source === 'spotify') {
-    director.request({ ...SPOTIFY_DISC, key: `spotify:${performance.now()}`, cover: neutralCover() });
+    changeNeutral();
+    pace(minutes, true); // Die eben aufgelegte Platte liegt wieder die volle Zeit
   } else player.next();
 }

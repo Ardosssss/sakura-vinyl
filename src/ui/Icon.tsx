@@ -21,6 +21,13 @@ const PATHS = {
       <circle cx="15.2" cy="12" r="1" fill="currentColor" stroke="none" />
     </g>
   ),
+  record: (
+    <g>
+      <circle cx="12" cy="13.4" r="6.6" />
+      <circle cx="12" cy="13.4" r="1.7" fill="currentColor" stroke="none" />
+      <path d="M4.4 6.6A10.4 10.4 0 0 1 19 6M19.4 2.8V6.2H16" />
+    </g>
+  ),
   settings: (
     <g>
       <path d="M4 7h9.5M17.5 7H20M4 17h2.5M10.5 17H20" />

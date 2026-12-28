@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { decorativeChange } from '../changer/link';
 import { neutralCover } from '../covers/demo';
 import { isFullscreen, setFullscreen } from '../platform/shell';
 import { positionNow } from '../playback/types';
@@ -78,6 +79,7 @@ export function ControlBar({ visible }: { visible: boolean }) {
   const shuffle = usePlayer((s) => s.shuffle);
   const repeat = usePlayer((s) => s.repeat);
   const panel = useUi((s) => s.panel);
+  const animated = useSettings((s) => s.changer !== 'off');
   const full = isFullscreen(useSettings((s) => s.windowMode), useUi((s) => s.domFullscreen));
   return (
     <div className="bar" data-visible={visible} role="toolbar" aria-label={t('controls')} inert={!visible}>
@@ -110,6 +112,7 @@ export function ControlBar({ visible }: { visible: boolean }) {
       </div>
       <div className="tools">
         <Volume />
+        {source === 'spotify' && <IconButton icon="record" label={t('spDecor')} disabled={!animated} onClick={decorativeChange} />}
         <IconButton icon="music" label={t('music')} active={panel === 'music'} onClick={() => togglePanel('music')} />
         <IconButton icon="environment" label={t('environment')} active={panel === 'environment'} onClick={() => togglePanel('environment')} />
         <IconButton icon="settings" label={t('settings')} active={panel === 'settings'} onClick={() => togglePanel('settings')} />

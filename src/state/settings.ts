@@ -6,6 +6,7 @@ export const TIMES = ['auto', 'morning', 'noon', 'sunset', 'night'] as const;
 export const WEATHERS = ['sunny', 'cloudy', 'lightRain', 'heavyRain', 'fog', 'snow'] as const;
 export const QUALITIES = ['auto', 'eco', 'balanced', 'high', 'ultra'] as const;
 export const SOURCES = ['demo', 'local', 'spotify'] as const;
+export const DECOR_EVERY = ['off', '10', '20', '40'] as const;
 
 export type Season = (typeof SEASONS)[number];
 export type TimeChoice = (typeof TIMES)[number];
@@ -43,6 +44,8 @@ export interface Settings {
   changeOn: 'track' | 'album';
   /** Dekoratives Drehen im Spotify-Modus, unabhängig von der Wiedergabe. */
   spotifySpin: boolean;
+  /** Dekorativer Plattenwechsel im Spotify-Modus nach der Uhr, in Minuten. 20 entspricht etwa einer Plattenseite. */
+  spotifyChange: (typeof DECOR_EVERY)[number];
   /** Windows-Mediensteuerung lokaler Player im lokalen Modus verwenden. */
   systemMedia: boolean;
   volume: number;
@@ -70,6 +73,7 @@ export const DEFAULTS: Settings = {
   changer: 'normal',
   changeOn: 'track',
   spotifySpin: true,
+  spotifyChange: '20',
   systemMedia: false,
   volume: 0.6,
   folders: [],
@@ -92,6 +96,7 @@ const OPTIONS: Partial<Record<keyof Settings, readonly string[]>> = {
   lamp: ['auto', 'on', 'off'],
   changer: ['normal', 'fast', 'off'],
   changeOn: ['track', 'album'],
+  spotifyChange: DECOR_EVERY,
   windowMode: ['window', 'fullscreen', 'wallpaper'],
 };
 

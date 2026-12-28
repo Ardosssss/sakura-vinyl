@@ -14,7 +14,7 @@ Wiedergabe (src/playback)          Szene (src/scene)
 ```
 
 Die Wiedergabe kennt weder Szene noch Plattenwechsler. Die einzige Verbindung ist `src/changer/link.ts`: Sie hört auf Titelwechsel und
-kann die Musik weder anhalten noch verzögern. Im Spotify-Modus löst sie nichts aus (siehe [SPOTIFY.md](SPOTIFY.md)).
+kann die Musik weder anhalten noch verzögern. Im Spotify-Modus löst sie nichts aus, dort wechselt die Platte nur auf Knopfdruck oder nach der Uhr (siehe [SPOTIFY.md](SPOTIFY.md)).
 
 ## Landschaft: vorgerendert, aber neu beleuchtbar
 

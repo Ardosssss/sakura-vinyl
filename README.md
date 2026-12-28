@@ -37,7 +37,7 @@ Sakura Vinyl ist eine Windows-App. Sie läuft vollständig auf deinem Computer: 
 | --- | --- | --- |
 | **Demo** | Sechs eigene Alben, die die App selbst erzeugt. Ohne Anmeldung, ohne Internet. | automatisch, mit Cover |
 | **Eigene Musik** | Deine Musikordner, oder ein lokaler Player über die Windows-Mediensteuerung. | automatisch, mit Cover |
-| **Spotify** | Spotify spielt selbst, die App zeigt an und steuert fern. Braucht Premium und eine eigene Client-ID. | nur auf Knopfdruck, mit neutraler Hülle |
+| **Spotify** | Spotify spielt selbst, die App zeigt an und steuert fern. Braucht Premium und eine eigene Client-ID. | auf Knopfdruck oder nach der Uhr, mit neutraler Hülle |
 
 Warum Spotify eine Ausnahme ist: Die Nutzungsregeln für Entwickler verbieten es, Musik mit Bildmaterial zu synchronisieren, und Cover dürfen weder verzerrt
 noch animiert werden. Sakura Vinyl hält sich daran. Das Cover steht deshalb unverändert als Bild vor dem Ständer. Einzelheiten in
@@ -159,7 +159,7 @@ records by itself. It is a Windows app and runs entirely on your machine: no acc
 - Four seasons, four times of day (optionally following your clock) and six kinds of weather.
 - Three separate music modes: built-in demo albums, your own music folders or local Windows players, and Spotify as a remote control
   (Premium and your own client ID required).
-- Spotify playback never triggers the record change and Spotify artwork is never placed in the 3D scene, because Spotify's developer policy forbids synchronising
+- In Spotify mode the record changes at the press of a button or on a timer, never in step with the track, and Spotify artwork is never placed in the 3D scene, because Spotify's developer policy forbids synchronising
   music with visuals and altering artwork.
 - The interface is available in German and English (**Einstellungen › Sprache**).
 

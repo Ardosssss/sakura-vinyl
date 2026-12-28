@@ -3,10 +3,12 @@
  * mit 4 px Eckenradius, Logo und Verweis zurück zu Spotify (Vorgaben: docs/SPOTIFY.md).
  */
 import { useCallback, useEffect, useState } from 'react';
+import { decorativeChange } from '../changer/link';
 import { api, native, openExternal, toError, type SpotifyDevice, type SpotifyItem, type SpotifyStatus } from '../platform/native';
 import { player, setSpotifyConnected, usePlayer } from '../state/player';
+import { DECOR_EVERY, useSettings } from '../state/settings';
 import { showError } from '../state/ui';
-import { IconButton, Section } from './controls';
+import { Choice, IconButton, Section, Toggle } from './controls';
 import { errorText, useT } from './i18n';
 
 const DASHBOARD = 'https://developer.spotify.com/dashboard';
@@ -168,6 +170,24 @@ function Queue({ track }: { track: string | undefined }) {
   );
 }
 
+/** Dekorative Bewegung im Spotify-Modus: Drehen, Wechsel auf Knopfdruck und nach der Uhr. */
+export function SpotifyDecor() {
+  const t = useT();
+  const { changer, spotifySpin, spotifyChange, source, set } = useSettings();
+  return (
+    <>
+      <Toggle label={t('spotifySpin')} checked={spotifySpin} onChange={(on) => set({ spotifySpin: on })} />
+      <Choice label={t('spEvery')} value={spotifyChange} disabled={changer === 'off'} options={DECOR_EVERY.map((m) => [m, m === 'off' ? t('changerOff') : t('minutes', { n: m })] as const)} onChange={(v) => set({ spotifyChange: v })} />
+      <p className="help">{t('spDecorHelp')}</p>
+      {source === 'spotify' && (
+        <button type="button" className="button" disabled={changer === 'off'} onClick={decorativeChange}>
+          {t('spDecor')}
+        </button>
+      )}
+    </>
+  );
+}
+
 function Connected() {
   const t = useT();
   const track = usePlayer((s) => s.track);
@@ -198,6 +218,9 @@ function Connected() {
         <p className="help">{t('spIdle')}</p>
       )}
       <SpotifyLink url={track?.links?.track ?? 'https://open.spotify.com/'} />
+      <Section title={t('spDecorTitle')}>
+        <SpotifyDecor />
+      </Section>
       <Devices />
       <Queue track={track?.id} />
       <Section>

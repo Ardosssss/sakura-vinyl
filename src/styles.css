@@ -361,6 +361,12 @@ a {
   display: grid;
   gap: 4px;
 }
+.section > .choice + .help {
+  margin: 4px 0 10px;
+}
+.section > .toggle + .choice {
+  margin-top: 8px;
+}
 .section h3,
 .choice legend,
 .field > span {

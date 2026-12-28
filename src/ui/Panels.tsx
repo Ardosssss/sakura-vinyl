@@ -9,7 +9,7 @@ import type { Stage } from '../scene/Stage';
 import { Choice, IconButton, Section, Toggle } from './controls';
 import { clock, useT, type Key } from './i18n';
 import { LocalLibrary, DemoLibrary } from './Library';
-import { SpotifyLink, SpotifyPanel } from './SpotifyPanel';
+import { SpotifyDecor, SpotifyLink, SpotifyPanel } from './SpotifyPanel';
 
 function Sheet({ title, side = 'right', children }: { title: string; side?: 'left' | 'right'; children: ReactNode }) {
   const t = useT();
@@ -92,17 +92,21 @@ function ViewTab({ stage }: { stage: Stage | null }) {
 
 function ChangerTab() {
   const t = useT();
-  const { changer, changeOn, spotifySpin, source, set } = useSettings();
+  const { changer, changeOn, source, set } = useSettings();
   const track = usePlayer((s) => s.track);
   return (
     <>
       <Choice label={t('changer')} value={changer} options={[['normal', t('changerNormal')], ['fast', t('changerFast')], ['off', t('changerOff')]]} onChange={(v) => set({ changer: v })} />
       <p className="help">{t('changerHelp')}</p>
       <Choice label={t('changeOn')} value={changeOn} options={[['track', t('changeTrack')], ['album', t('changeAlbum')]]} onChange={(v) => set({ changeOn: v })} />
-      <Toggle label={t('spotifySpin')} help={t('spotifySpinHelp')} checked={spotifySpin} onChange={(on) => set({ spotifySpin: on })} />
-      <button type="button" className="button" disabled={source !== 'spotify' && !track} onClick={decorativeChange}>
-        {t(source === 'spotify' ? 'spDecor' : 'demoChange')}
-      </button>
+      {source !== 'spotify' && (
+        <button type="button" className="button" disabled={!track} onClick={decorativeChange}>
+          {t('demoChange')}
+        </button>
+      )}
+      <Section title={t('spMode')}>
+        <SpotifyDecor />
+      </Section>
     </>
   );
 }
