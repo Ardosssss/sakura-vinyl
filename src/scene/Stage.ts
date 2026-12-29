@@ -107,6 +107,7 @@ export class Stage {
     this.quality = q;
     const p = PROFILES[q];
     this.res.profile(p);
+    if (!this.timer.available) this.res.unmeasured();
     this.post.profile(p, this.gl);
     this.outside.petals = p.petals;
     this.outside.snowMax = p.snow;

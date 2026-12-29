@@ -2,7 +2,7 @@
   "name": "sakura-vinyl",
   "version": "1.0.0",
   "private": true,
-  "description": "Ein ruhiges, fotorealistisches Fenster nach Kyoto mit funktionalem 3D-Plattenspieler für Windows.",
+  "description": "Ein ruhiges, fotorealistisches Fenster nach Kyoto mit funktionalem 3D-Plattenspieler für Windows und Linux.",
   "license": "MIT",
   "homepage": "https://github.com/Ardosssss/sakura-vinyl",
   "repository": { "type": "git", "url": "git+https://github.com/Ardosssss/sakura-vinyl.git" },

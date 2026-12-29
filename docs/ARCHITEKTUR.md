@@ -61,15 +61,24 @@ Ruhe Teller und Tonarm. Tests prüfen Dauer, Durchdringungen, Sprünge und über
 - Texturen sind KTX2 (Basis Universal) und bleiben auch im Grafikspeicher komprimiert. Nicht mehr benötigte Bilder werden nach der Überblendung freigegeben.
 - Blüten, Schnee und Regen sind instanziert.
 
+## WebView unter Linux
+
+WebKitGTK spielt Ton über GStreamer, und das kann nicht aus dem `asset:`-Protokoll lesen. `playback/local.ts` holt die Datei deshalb mit `fetch` und
+übergibt sie als `blob:`-Adresse; alte Adressen werden freigegeben. Unter Windows wird weiterhin direkt gestreamt. Ohne Zeitabfragen der Grafikeinheit
+(`EXT_disjoint_timer_query_webgl2`) entfällt die Stossmessung: «Hoch» und «Ultra» beginnen in voller Auflösung, und sie sinkt nur, wenn Bilder ausfallen.
+Verborgene Fenster zeichnet WebKitGTK nicht. Das Fenster erscheint deshalb sofort und nicht erst nach dem ersten fertigen Bild.
+
 ## Nativer Teil (Rust, Tauri 2)
+
+Die systemabhängigen Teile (`desktop`, `media`, `credentials`, `system`) gibt es je einmal unter `windows/` und `linux/`.
 
 | Datei | Aufgabe |
 | --- | --- |
 | `window.rs` | Fenster, rahmenloses Vollbild je Monitor, Desktop-Hintergrund, Sichtbarkeit |
 | `tray.rs` | Symbol im Infobereich |
 | `library.rs` | Musikordner einlesen, Tags und Cover |
-| `media.rs` | Windows-Mediensteuerung für lokale Player (Positivliste) |
-| `spotify.rs`, `credentials.rs` | Anmeldung, Web-API, Windows-Anmeldeinformationsspeicher |
+| `media.rs` | Mediensteuerung für lokale Player (Positivliste): Windows-Mediensteuerung oder MPRIS2 |
+| `spotify.rs`, `credentials.rs` | Anmeldung, Web-API, Anmeldeinformationsspeicher oder Secret Service |
 | `system.rs` | Grafikeinheiten, Speicher, Akku |
 | `settings.rs` | Einstellungen als JSON, atomar geschrieben |
 

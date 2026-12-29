@@ -13,6 +13,8 @@ export abstract class AudioSource implements PlaybackSource {
   private ticket = 0;
   private wanted = false;
   private failures = 0;
+  /** Die Adresse des gewählten Titels wird noch beschafft; am Element hängt noch der vorige. */
+  private pending = false;
 
   /** Adresse der Audiodatei; darf dauern (z. B. weil sie erst erzeugt wird). */
   protected abstract resolve(id: string): Promise<string>;
@@ -37,6 +39,7 @@ export abstract class AudioSource implements PlaybackSource {
   stop(): void {
     this.ticket++;
     this.wanted = false;
+    this.pending = false;
     this.notify = () => {};
     this.audio.pause();
     this.audio.removeAttribute('src');
@@ -55,6 +58,8 @@ export abstract class AudioSource implements PlaybackSource {
       return;
     }
     this.wanted = true;
+    // Während des Ladens startet load() selbst; sonst liefe kurz der vorige Titel weiter
+    if (this.pending) return this.report();
     if (this.audio.src) await this.resume();
     else await this.load();
   }
@@ -71,7 +76,7 @@ export abstract class AudioSource implements PlaybackSource {
 
   previous(): Promise<void> | void {
     // Wie an jedem Player: zuerst zum Titelanfang, beim zweiten Druck zum vorigen Titel
-    if (this.audio.currentTime > 4) return this.seek(0);
+    if (!this.pending && this.audio.currentTime > 4) return this.seek(0);
     return this.queue.previous() ? this.load() : undefined;
   }
 
@@ -98,7 +103,9 @@ export abstract class AudioSource implements PlaybackSource {
     const before = this.queue.current;
     this.tracks = new Map(list.map((t) => [t.id, t]));
     this.queue.replace(list.map((t) => t.id));
-    if (this.queue.current !== before && this.audio.src) {
+    if (this.queue.current !== before && (this.audio.src || this.pending)) {
+      this.ticket++;
+      this.pending = false;
       this.wanted = false;
       this.audio.pause();
       this.audio.removeAttribute('src');
@@ -118,17 +125,22 @@ export abstract class AudioSource implements PlaybackSource {
     const id = this.queue.current;
     if (!id) return;
     const ticket = ++this.ticket;
+    this.pending = true;
     this.audio.pause();
     // Titel sofort melden: Anzeige und Plattenwechsel warten nicht auf das Laden
     this.notify({ ...this.base(), position: 0, at: performance.now(), playing: this.wanted, loading: this.wanted });
     try {
       const url = await this.resolve(id);
       if (ticket !== this.ticket) return;
+      this.pending = false;
       this.audio.src = url;
       this.onLoaded?.(id);
       if (this.wanted) await this.resume();
     } catch (e) {
-      if (ticket === this.ticket && (e as DOMException)?.name !== 'AbortError') this.fail();
+      if (ticket !== this.ticket || (e as DOMException)?.name === 'AbortError') return;
+      this.pending = false;
+      this.audio.removeAttribute('src'); // nie den vorigen Titel unter neuem Namen weiterspielen
+      this.fail();
     }
   }
 
@@ -145,7 +157,7 @@ export abstract class AudioSource implements PlaybackSource {
 
   /** Nicht abspielbare Datei überspringen, aber nie endlos durch die Liste laufen. */
   private fail(): void {
-    if (!this.wanted) return;
+    if (!this.wanted || this.pending) return;
     const n = this.tracks.size;
     if (++this.failures >= Math.min(n, 5)) {
       this.failures = 0;
@@ -166,14 +178,14 @@ export abstract class AudioSource implements PlaybackSource {
   }
 
   private report(): void {
-    const t = this.audio.currentTime;
+    const t = this.pending ? 0 : this.audio.currentTime;
     const base = this.base();
     const d = this.audio.duration;
     // Tatsächliche Länge gewinnt gegen die Angabe aus der Datei
-    if (base.track && this.audio.src && Number.isFinite(d) && Math.abs(d - base.track.duration) > 0.5) {
+    if (base.track && !this.pending && this.audio.src && Number.isFinite(d) && Math.abs(d - base.track.duration) > 0.5) {
       base.track = { ...base.track, duration: d };
       this.tracks.set(base.track.id, base.track);
     }
-    this.notify({ ...base, playing: this.wanted && !this.audio.paused, loading: this.wanted && (this.audio.paused || this.audio.readyState < 3), position: t, at: performance.now() });
+    this.notify({ ...base, playing: this.wanted && (this.pending || !this.audio.paused), loading: this.wanted && (this.pending || this.audio.paused || this.audio.readyState < 3), position: t, at: performance.now() });
   }
 }

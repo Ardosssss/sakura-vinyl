@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isLinux } from '../src/platform/native';
 import { powerCap } from '../src/platform/shell';
 import { approach, autoWeights, dominant, environment, oneHot } from '../src/scene/environment';
 import { opening } from '../src/scene/room/frame';
@@ -6,7 +7,7 @@ import { ARM, DECK, EYE, GROOVE, PLATE, SLEEVE, STACK, STAND, WINDOW_Z, armYawFo
 import { PROFILES, Resolution, detect } from '../src/scene/quality';
 import { DEFAULTS, SEASONS, TIMES, WEATHERS, sanitize, type TimeOfDay } from '../src/state/settings';
 import { effectiveQuality } from '../src/state/ui';
-import { DICTIONARIES, clock, errorText, translator } from '../src/ui/i18n';
+import { DICTIONARIES, LINUX_TEXTS, clock, errorText, translator } from '../src/ui/i18n';
 
 const RATIOS = { '4:3': 4 / 3, '3:2': 1.5, '16:10': 1.6, '16:9': 16 / 9, '21:9': 64 / 27, '32:9': 32 / 9 };
 
@@ -116,6 +117,8 @@ describe('Grafikstufen', () => {
     expect(detect(hw(8000), 'ANGLE (Intel, Intel(R) UHD Graphics)')).toBe('balanced');
     expect(detect(hw(8000, 'x', 4), 'ANGLE (NVIDIA)')).toBe('eco');
     expect(detect(null, 'Google SwiftShader')).toBe('eco');
+    expect(detect(hw(0), 'llvmpipe (LLVM 20.1, 256 bits)')).toBe('eco');
+    expect(detect(hw(0), 'WebKit WebGL')).toBe('balanced');
   });
   it('Akkubetrieb begrenzt, erhöht aber nie', () => {
     expect(powerCap({ onBattery: true, batterySaver: false, percent: 80 }, true)).toBe('balanced');
@@ -155,6 +158,18 @@ describe('Grafikstufen', () => {
     run(20, 400, r, 90_000);
     expect(Math.abs(r.scale - before)).toBeLessThan(0.04);
   });
+  it('ohne Zeitmessung beginnen nur die Stufen für eigene Grafikkarten voll und geben bei Rucklern nach', () => {
+    const high = new Resolution(PROFILES.high);
+    high.unmeasured();
+    expect(high.burst).toBe(false);
+    expect(high.scale).toBe(PROFILES.high.scale[1]);
+    for (let i = 0; i < 400; i++) high.push(40, i * 40);
+    expect(high.scale).toBeLessThan(PROFILES.high.scale[1]);
+    const balanced = new Resolution(PROFILES.balanced);
+    balanced.unmeasured();
+    expect(balanced.scale).toBeLessThan(PROFILES.balanced.scale[1]);
+  });
+
   it('dynamische Auflösung gibt den Stoss auf, wenn keine Messwerte kommen', () => {
     const r = new Resolution(PROFILES.eco);
     expect(r.poll(0)).toBe(true);
@@ -196,6 +211,20 @@ describe('Texte', () => {
     const t = translator('de');
     expect(errorText(t, 'port')).toContain('43897');
     expect(errorText(t, 'xyz')).toBe(errorText(t, undefined));
+  });
+  it('Linux bekommt eigene Texte ohne Windows-Begriffe', () => {
+    expect(Object.keys(LINUX_TEXTS.en).sort()).toEqual(Object.keys(LINUX_TEXTS.de).sort());
+    for (const lang of ['de', 'en'] as const) {
+      const linux = translator(lang, true);
+      for (const key of Object.keys(DICTIONARIES[lang]) as (keyof typeof DICTIONARIES.de)[]) {
+        expect(linux(key, {}), key).not.toMatch(/Windows|ß/);
+      }
+    }
+    expect(translator('de', false)('autostart')).toBe('Mit Windows starten');
+    expect(translator('de', true)('autostart')).toBe('Beim Anmelden starten');
+    expect(isLinux('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15')).toBe(true);
+    expect(isLinux('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBe(false);
+    expect(isLinux('Mozilla/5.0 (Linux; Android 14)')).toBe(false);
   });
   it('Zeitangaben', () => {
     expect([clock(0), clock(65.9), clock(3725), clock(Number.NaN), clock(-3)]).toEqual(['0:00', '1:05', '1:02:05', '0:00', '0:00']);

@@ -93,7 +93,7 @@ export async function initPlayer(): Promise<void> {
   mediaKeys();
 }
 
-/** Medientasten und Windows-Mediensteuerung für die eigene Wiedergabe (nicht für Spotify). */
+/** Medientasten und Mediensteuerung des Systems für die eigene Wiedergabe (nicht für Spotify). */
 function mediaKeys(): void {
   const ms = navigator.mediaSession;
   if (!ms) return;
