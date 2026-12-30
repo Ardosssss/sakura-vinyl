@@ -44,8 +44,8 @@ wechselt: alle 10, 20 oder 40 Minuten oder gar nicht. Der Zeitgeber kennt weder 
 
 Den Plattenwechsel bei jedem Titel, mit dem passenden Cover, gibt es bei der eigenen Musik und im Demo-Modus.
 
-Die Windows-Mediensteuerung wäre technisch ein Umweg um diese Regeln. Sie arbeitet deshalb mit einer Positivliste lokaler Player.
-Spotify, andere Streamingdienste und Browser werden dort ignoriert (`src-tauri/src/media.rs`).
+Die Mediensteuerung des Systems (Windows, unter Linux MPRIS2) wäre technisch ein Umweg um diese Regeln. Sie arbeitet deshalb mit einer Positivliste lokaler Player.
+Spotify, andere Streamingdienste und Browser werden dort ignoriert (`src-tauri/src/windows/media.rs` und `src-tauri/src/linux/media.rs`).
 
 ## Technik und Sicherheit
 
@@ -53,6 +53,7 @@ Spotify, andere Streamingdienste und Browser werden dort ignoriert (`src-tauri/s
 - Der Rückruf geht an `127.0.0.1:43897`. Der Port ist nur während der Anmeldung offen.
 - Berechtigungen: `user-read-playback-state`, `user-modify-playback-state`, `user-read-currently-playing`. Mehr wird nicht angefragt.
 - Tokens liegen im Windows-Anmeldeinformationsspeicher (Eintrag `SakuraVinyl/spotify`), von Windows für dein Konto verschlüsselt.
+  Unter Linux liegen sie im Schlüsselbund (Secret Service: KWallet oder GNOME-Schlüsselbund).
   Sie gelangen nie in die Oberfläche, in Dateien oder Protokolle.
 - Die Anmeldung wird automatisch erneuert. Nach spätestens 180 Tagen verlangt Spotify eine neue Bestätigung.
 - Abgefragt wird höchstens alle fünf Sekunden, dazu kurz nach dem Titelende und nach eigenen Befehlen. In Pause sind es zehn, im Hintergrund
@@ -63,6 +64,6 @@ Spotify, andere Streamingdienste und Browser werden dort ignoriert (`src-tauri/s
 
 Anmeldung, Erneuerung, Abmeldung, Wartezeiten und Fehlerfälle laufen als automatische Tests gegen einen nachgebauten Server
 (`src-tauri/src/spotify.rs`). Mit einem echten Premium-Konto laufen Anmeldung, Anzeige, Pause, Weiter und Lautstärke im Alltag
-(Rückmeldung aus der Benutzung). **Noch nicht mit einem echten Konto geprüft** sind die Erneuerung über längere Zeit und die Fehlerfälle.
+(Rückmeldung aus der Benutzung, unter Windows). Unter Linux ist der Spotify-Modus noch nicht geprüft. **Noch nicht mit einem echten Konto geprüft** sind die Erneuerung über längere Zeit und die Fehlerfälle.
 
 Spotify ist eine Marke der Spotify AB. Dieses Projekt steht in keiner Verbindung zu Spotify.

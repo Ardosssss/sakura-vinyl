@@ -6,6 +6,11 @@ import { convertFileSrc, invoke, isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 
 export const native = isTauri();
+/** Läuft die App unter Linux (WebKitGTK)? Im Browser ohne Tauri immer false. */
+export const linux = native && isLinux(globalThis.navigator?.userAgent ?? '');
+export function isLinux(userAgent: string): boolean {
+  return /Linux/.test(userAgent) && !/Android/.test(userAgent);
+}
 
 export interface NativeError {
   code: string;

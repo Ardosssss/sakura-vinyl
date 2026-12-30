@@ -30,11 +30,12 @@ export function detect(hw: Hardware | null, renderer: string): Quality {
   // Massgeblich ist die Grafikeinheit, auf der das Fenster tatsächlich läuft
   const onIntegrated = INTEGRATED.test(renderer) && !/arc/i.test(renderer);
   if (hw && (hw.cpuThreads <= 4 || hw.memoryMb < 7000)) return 'eco';
-  if (/swiftshader|basic render/i.test(renderer)) return 'eco';
+  if (/swiftshader|basic render|llvmpipe|softpipe/i.test(renderer)) return 'eco'; // Zeichnen ohne Grafikkarte
   if (onIntegrated) return 'balanced';
   const mb = best?.dedicatedMb ?? 0;
   if (mb >= 5500) return 'high';
-  if (mb >= 1800 || !hw) return 'balanced';
+  // Eine Karte mit 0 MB ist integrierte Grafik (so meldet sie Linux) und kein Grund für «eco»
+  if (mb >= 1800 || !hw || (mb === 0 && hw.gpus.length > 0)) return 'balanced';
   return 'eco';
 }
 
@@ -66,6 +67,15 @@ export class Resolution {
     this.p = p;
     this.scale = this.clamp(this.scale);
     this.begin();
+  }
+
+  /**
+   * Ohne Zeitabfragen der Grafikeinheit (WebKitGTK unter Linux) gibt es keine Messung, die nach oben korrigiert.
+   * Die Stufen für eigene Grafikkarten beginnen deshalb voll und werden nur bei ausgefallenen Bildern kleiner.
+   */
+  unmeasured(): void {
+    this.burst = false;
+    if (this.p.fps >= 60) this.scale = this.p.scale[1];
   }
 
   /** Nächste Messung zu diesem Zeitpunkt. */

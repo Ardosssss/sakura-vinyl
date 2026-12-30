@@ -1,5 +1,7 @@
 # Installation und Bedienung
 
+Die ersten Abschnitte gelten für Windows. Was unter Linux anders ist, steht unter [Linux](#linux).
+
 ## Voraussetzungen
 
 - Windows 10 (ab Version 1809) oder Windows 11, 64 Bit
@@ -100,3 +102,45 @@ die Anmeldung gelöscht wird. Die Ordner aus der Tabelle entfernt der Deinstalle
 | Spotify: «Kein aktives Gerät» | Spotify öffnen und dort einen Titel kurz abspielen |
 | Spotify: «Anschluss 43897 ist belegt» | Das andere Programm schliessen und erneut verbinden |
 | App ist nicht zu sehen oder klebt im Desktop-Hintergrund | App erneut starten, oder unten rechts in der Taskleiste auf das Sakura-Symbol klicken, auch unter dem Pfeil «^» |
+
+## Linux
+
+Geprüft ist bisher nur KDE neon mit einer Intel-Grafikkarte, [Einzelheiten im README](../README.md#was-geprüft-ist-und-was-nicht).
+
+### Voraussetzungen und Installation
+
+- 64 Bit, WebKitGTK 4.1, Grafikeinheit mit WebGL 2
+- GStreamer-Erweiterungen `base` und `good`, für AAC (M4A) zusätzlich `libav`
+- Für Spotify ein laufender Schlüsselbund mit Secret Service: KWallet oder GNOME-Schlüsselbund
+- Unter GNOME für das Symbol im Infobereich die Erweiterung «AppIndicator»
+
+Das Paket baust du [selbst](../README.md#unter-linux). Danach liegen unter `src-tauri/target/release/bundle/`:
+
+- **.deb** für Debian und Ubuntu: `sudo apt install "./src-tauri/target/release/bundle/deb/<Datei>.deb"`
+- **AppImage** ohne Installation: Datei mit `chmod +x` ausführbar machen und starten
+
+### Was anders ist
+
+- **Fenster:** Die App läuft standardmässig über X11 beziehungsweise XWayland, weil Wayland Programmen weder das Platzieren von Fenstern noch den Platz im
+  Hintergrund erlaubt. Mit der Umgebungsvariable `GDK_BACKEND` lässt sich das überschreiben, dann fallen diese Funktionen weg.
+- **Desktop-Hintergrund:** Das rahmenlose Fenster liegt hinter allen anderen Fenstern, aber **über** den Desktop-Symbolen. Sie sind so lange verdeckt.
+- **Infobereich:** Ein Linksklick auf das Symbol öffnet das Menü, nicht das Fenster. Wähle dort **Anzeigen**.
+- **Mediensteuerung:** Über MPRIS2 werden ausgewählte lokale Player wie VLC, Strawberry, Elisa oder Rhythmbox angezeigt und gesteuert, Spotify und Browser nie.
+- **Eigene Musik:** Jede Datei wird vor dem Abspielen ganz in den Arbeitsspeicher geladen. Bei sehr grossen Dateien dauert der Start etwas länger.
+- **Spotify:** Die Anmeldung liegt im Schlüsselbund (Secret Service).
+- **Autostart:** gilt ab der Anmeldung am Desktop.
+
+### Probleme lösen
+
+| Problem | Lösung |
+| --- | --- |
+| Eigene Musik bleibt stumm oder wird übersprungen | GStreamer-Erweiterungen installieren, für M4A auch `gstreamer1.0-libav` |
+| Kein Symbol im Infobereich (GNOME) | Erweiterung «AppIndicator» aktivieren |
+| Spotify-Anmeldung wird nicht gespeichert | KWallet oder GNOME-Schlüsselbund einrichten und entsperren |
+| Desktop-Hintergrund geht nicht | Ohne `GDK_BACKEND=wayland` starten |
+
+### Deinstallieren
+
+Trenne zuerst in der App die Verbindung zu Spotify. Das .deb entfernst du über die Paketverwaltung (`sudo apt remove sakura-vinyl`), beim AppImage löschst du
+die Datei. Einstellungen und Zwischenspeicher liegen unter `~/.config/app.sakuravinyl.desktop/`, `~/.cache/app.sakuravinyl.desktop/` und
+`~/.local/share/app.sakuravinyl.desktop/`. Schalte vorher den Autostart in der App aus.

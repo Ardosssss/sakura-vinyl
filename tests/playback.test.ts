@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
-import type { LibraryTrack, SpotifyPlayer } from '../src/platform/native';
-import { sortLibrary, toTrack } from '../src/playback/local';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { api, type LibraryTrack, type SpotifyPlayer } from '../src/platform/native';
+import { LocalSource, mimeType, sortLibrary, toTrack } from '../src/playback/local';
 import { Queue } from '../src/playback/queue';
 import { fromPlayer, pollDelay, toSpotifyTrack } from '../src/playback/spotify';
 import { render, toWav, YO, type Piece } from '../src/playback/synth';
+import type { Snapshot } from '../src/playback/types';
 import { filterTracks } from '../src/ui/Library';
 
 const ids = ['a', 'b', 'c', 'd'];
@@ -127,5 +128,125 @@ describe('Demomusik', () => {
     for (let o = 44; o < wav.byteLength; o += 2) peak = Math.max(peak, Math.abs(wav.getInt16(o, true)));
     expect(peak).toBeGreaterThan(2000);
     expect(peak).toBeLessThan(32767);
+  });
+});
+
+describe('Eigene Musik über blob:-Adressen (Linux)', () => {
+  class FakeAudio extends EventTarget {
+    src = '';
+    paused = true;
+    currentTime = 0;
+    duration = Number.NaN;
+    readyState = 4;
+    volume = 1;
+    preload = '';
+    played: string[] = [];
+    play() {
+      this.paused = false;
+      this.played.push(this.src);
+      return Promise.resolve();
+    }
+    pause() {
+      this.paused = true;
+    }
+    load() {}
+    removeAttribute() {
+      this.src = '';
+    }
+  }
+
+  /** Drei Titel; jede Anfrage wartet, bis der Test sie beantwortet. */
+  async function setup(viaBlob = true) {
+    const audio = new FakeAudio();
+    // «new Audio()» liefert dieses eine Element
+    vi.stubGlobal('Audio', function () {
+      return audio;
+    });
+    const requests: { url: string; answer: (status?: number) => void }[] = [];
+    vi.stubGlobal('fetch', (url: string) => new Promise<Response>((done) => requests.push({ url, answer: (status = 200) => done(new Response('x', { status })) })));
+    const made: Blob[] = [];
+    const revoked: string[] = [];
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => `blob:${made.push(b as Blob)}`);
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation((u) => void revoked.push(u));
+    vi.spyOn(api, 'scan').mockResolvedValue(['a.mp3', 'b.flac', 'c.m4a'].map((path, i) => ({ id: String(i + 1), path, title: path, artist: '', albumArtist: '', album: '', trackNo: i, discNo: 0, year: 0, duration: 1, cover: null })));
+    const source = new LocalSource(['/musik'], () => {}, () => {}, viaBlob);
+    let state: Partial<Snapshot> = {};
+    source.start((s) => (state = { ...state, ...s }));
+    await settle();
+    return { source, audio, requests, made, revoked, state: () => state };
+  }
+  const settle = () => new Promise((done) => setTimeout(done, 10));
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('setzt den Medientyp nach der Endung', async () => {
+    expect([mimeType('/a/B.MP3'), mimeType('x.opus'), mimeType('x.m4a'), mimeType('x')]).toEqual(['audio/mpeg', 'audio/ogg', 'audio/mp4', '']);
+    const { source, audio, requests, made } = await setup();
+    void source.play('2');
+    requests[0]!.answer();
+    await settle();
+    expect(made[0]!.type).toBe('audio/flac');
+    expect(audio.src).toBe('blob:1');
+  });
+
+  it('gibt alte Adressen frei', async () => {
+    const { source, requests, revoked } = await setup();
+    for (const id of ['1', '2', '3']) {
+      void source.play(id);
+      requests.at(-1)!.answer();
+      await settle();
+    }
+    expect(revoked).toEqual(['blob:1', 'blob:2']);
+    source.stop();
+    expect(revoked).toEqual(['blob:1', 'blob:2', 'blob:3']);
+  });
+
+  it('beim schnellen Umschalten gewinnt der letzte Titel', async () => {
+    const { source, audio, requests, made } = await setup();
+    void source.play('1');
+    void source.play('2');
+    requests[1]!.answer();
+    requests[0]!.answer();
+    await settle();
+    expect(made).toHaveLength(1);
+    expect(audio.played).toEqual(['blob:1']);
+    expect(audio.src).toBe('blob:1');
+  });
+
+  it('Pause und Weiter während des Ladens spielen nicht den vorigen Titel', async () => {
+    const { source, audio, requests, state } = await setup();
+    void source.play('1');
+    requests[0]!.answer();
+    await settle();
+    void source.play('2');
+    await source.toggle();
+    await source.toggle();
+    expect(audio.played).toEqual(['blob:1']);
+    expect(state()).toMatchObject({ playing: true, loading: true, position: 0 });
+    requests[1]!.answer();
+    await settle();
+    expect(audio.played).toEqual(['blob:1', 'blob:2']);
+  });
+
+  it('überspringt eine unlesbare Datei', async () => {
+    const { source, audio, requests } = await setup();
+    void source.play('1');
+    requests[0]!.answer(404);
+    await settle();
+    expect(requests.map((r) => r.url)).toEqual(['a.mp3', 'b.flac']);
+    requests[1]!.answer();
+    await settle();
+    expect(audio.played).toEqual(['blob:1']);
+  });
+
+  it('spielt unter Windows direkt von der Datei', async () => {
+    const { source, audio, requests } = await setup(false);
+    await source.play('1');
+    await settle();
+    expect(audio.src).toBe('a.mp3');
+    expect(requests).toHaveLength(0);
   });
 });

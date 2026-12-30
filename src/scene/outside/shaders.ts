@@ -86,8 +86,9 @@ vec3 skyAt(vec2 t){
       float s=i==0?1.:2.3; vec2 g=q*s, id=floor(g); vec2 o=hash2(id+float(i)*57.);
       float m=hash1(id*1.7+float(i)*11.); float keep=step(.70,m);
       float d=length(fract(g)-(.15+.7*o));
+      // pow() mit negativer Basis ist undefiniert und ergäbe je nach Treiber schwarze Flecken
       float tw=.75+.25*sin(uTime*(1.2+3.*o.x)+o.y*40.);
-      n+=mix(vec3(.72,.82,1.),vec3(1.,.88,.72),o.y)*keep*tw*uStars*(1.-disc)*(.05+.95*pow((m-.70)/.30,7.))*exp(-d*d*(i==0?420.:260.))*(i==0?1.5:.55)*smoothstep(.0,.35,h);
+      n+=mix(vec3(.72,.82,1.),vec3(1.,.88,.72),o.y)*keep*tw*uStars*(1.-disc)*(.05+.95*pow(max(m-.70,0.)/.30,7.))*exp(-d*d*(i==0?420.:260.))*(i==0?1.5:.55)*smoothstep(.0,.35,h);
     }
     n=mix(n*(1.-cl*.6),vec3(.050,.063,.098)*(.35+.65*h),cl*.55);
     c+=(n+moon*mix(1.,.25,cl)*step(.001,uStars))*uNight;

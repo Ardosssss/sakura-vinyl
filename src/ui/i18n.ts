@@ -1,4 +1,5 @@
 /** Oberflächentexte in Deutsch und Englisch. `en` muss dieselben Schlüssel haben wie `de`. */
+import { linux } from '../platform/native';
 import { useSettings, type Language } from '../state/settings';
 
 const de = {
@@ -182,6 +183,7 @@ const de = {
   err_playback: 'Diese Datei lässt sich nicht abspielen.',
   err_wallpaper: 'Der Desktop-Hintergrund-Modus wird auf diesem System nicht unterstützt.',
   err_monitor: 'Dieser Monitor ist nicht angeschlossen.',
+  err_dbus: 'Ein Systemdienst antwortet nicht (D-Bus). Versuche es erneut.',
   err_unknown: 'Das hat nicht geklappt. Versuche es erneut.',
 };
 
@@ -367,15 +369,46 @@ const en: Record<Key, string> = {
   err_playback: 'This file cannot be played.',
   err_wallpaper: 'Desktop wallpaper mode is not supported on this system.',
   err_monitor: 'This monitor is not connected.',
+  err_dbus: 'A system service is not responding (D-Bus). Please try again.',
   err_unknown: 'That did not work. Please try again.',
 };
 
 export const DICTIONARIES: Record<Language, Record<Key, string>> = { de, en };
 
+/** Abweichende Texte unter Linux; alles andere gilt für beide Systeme. */
+export const LINUX_TEXTS: Record<Language, Partial<Record<Key, string>>> = {
+  de: {
+    wallpaperHelp:
+      'Als Hintergrund liegt die Szene hinter allen Fenstern und verdeckt die Desktop-Symbole. Zurück geht es über das Sakura-Symbol in der Leiste: anklicken und «Anzeigen» wählen (GNOME braucht dafür die Erweiterung «AppIndicator»). Oder starte die App erneut.',
+    autostart: 'Beim Anmelden starten',
+    startHidden: 'Nach dem Anmelden im Infobereich bleiben',
+    onlyApp: 'Nur in der installierten App verfügbar.',
+    systemMedia: 'Laufenden Musikplayer anzeigen',
+    systemMediaHelp: 'Zeigt und steuert, was ein lokaler Player wie VLC, Strawberry, Elisa oder Rhythmbox gerade abspielt.',
+    err_credential_store: 'Der Zugriff auf den Schlüsselbund ist fehlgeschlagen. Prüfe, ob KWallet oder der GNOME-Schlüsselbund läuft und entsperrt ist.',
+    err_credential_delete:
+      'Die gespeicherte Anmeldung wurde nicht gelöscht. Entsperre den Schlüsselbund und entferne den Eintrag «Sakura Vinyl» in KWalletManager oder «Passwörter und Verschlüsselung».',
+    err_dbus: 'Ein Systemdienst antwortet nicht (D-Bus). Prüfe, ob KWallet oder der GNOME-Schlüsselbund läuft und entsperrt ist.',
+  },
+  en: {
+    wallpaperHelp:
+      'As wallpaper the scene sits behind all windows and covers the desktop icons. To return, click the Sakura icon in the panel and choose “Show” (GNOME needs the AppIndicator extension for this). Or simply start the app again.',
+    autostart: 'Start at login',
+    startHidden: 'Stay in the notification area after login',
+    onlyApp: 'Only available in the installed app.',
+    systemMedia: 'Show the active music player',
+    systemMediaHelp: 'Shows and controls what a local player such as VLC, Strawberry, Elisa or Rhythmbox is playing.',
+    err_credential_store: 'The keyring could not be accessed. Check that KWallet or GNOME Keyring is running and unlocked.',
+    err_credential_delete: 'The saved sign-in was not deleted. Unlock the keyring and remove the entry “Sakura Vinyl” in KWalletManager or “Passwords and Keys”.',
+    err_dbus: 'A system service is not responding (D-Bus). Check that KWallet or GNOME Keyring is running and unlocked.',
+  },
+};
+
 export type Translate = (key: Key, values?: Record<string, string | number>) => string;
 
-export function translator(lang: Language): Translate {
-  return (key, values) => DICTIONARIES[lang][key].replace(/\{(\w+)\}/g, (m, k: string) => String(values?.[k] ?? m));
+export function translator(lang: Language, onLinux = linux): Translate {
+  const dictionary = onLinux ? { ...DICTIONARIES[lang], ...LINUX_TEXTS[lang] } : DICTIONARIES[lang];
+  return (key, values) => dictionary[key].replace(/\{(\w+)\}/g, (m, k: string) => String(values?.[k] ?? m));
 }
 
 export function useT(): Translate {

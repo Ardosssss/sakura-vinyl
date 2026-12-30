@@ -11,8 +11,12 @@ pub enum AppError {
     Http(#[from] reqwest::Error),
     #[error("Fenster: {0}")]
     Tauri(#[from] tauri::Error),
+    #[cfg(windows)]
     #[error("Windows: {0}")]
     Windows(#[from] windows::core::Error),
+    #[cfg(target_os = "linux")]
+    #[error("D-Bus: {0}")]
+    DBus(#[from] zbus::Error),
     #[error("{message}")]
     Coded { code: &'static str, message: String },
 }
@@ -28,7 +32,10 @@ impl AppError {
             Self::Json(_) => "json",
             Self::Http(_) => "network",
             Self::Tauri(_) => "window",
+            #[cfg(windows)]
             Self::Windows(_) => "windows",
+            #[cfg(target_os = "linux")]
+            Self::DBus(_) => "dbus",
             Self::Coded { code, .. } => code,
         }
     }

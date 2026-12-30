@@ -2,7 +2,7 @@
 import { player } from '../state/player';
 import { useSettings, type Quality, type Settings } from '../state/settings';
 import { showError, useUi } from '../state/ui';
-import { api, native, onNative, setAutostart, toError, type Power } from './native';
+import { api, linux, native, onNative, setAutostart, toError, type Power } from './native';
 
 /** Obergrenze der Grafikstufe im Akkubetrieb. */
 export function powerCap(p: Power | null, enabled: boolean): Quality | null {
@@ -75,9 +75,15 @@ export async function initShell(): Promise<void> {
       useUi.setState({ panel: 'settings', awake: true });
     }
   });
+
+  // WebKitGTK zeichnet nichts, solange das Fenster verborgen ist: Das erste Bild käme nie
+  if (linux) revealWindow();
 }
 
-/** Zeigt das Fenster nach dem ersten fertigen Bild. */
+let revealed = false;
+/** Zeigt das Fenster nach dem ersten fertigen Bild, unter Linux schon vorher (siehe initShell). */
 export function revealWindow(): void {
+  if (revealed) return;
+  revealed = true;
   if (native) void applying.then(() => api.ready(useSettings.getState().startHidden));
 }

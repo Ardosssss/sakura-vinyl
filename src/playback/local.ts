@@ -1,4 +1,4 @@
-import { api, fileUrl, onNative, toError, type LibraryTrack, type MediaState } from '../platform/native';
+import { api, fileUrl, linux, onNative, toError, type LibraryTrack, type MediaState } from '../platform/native';
 import { AudioSource } from './audio';
 import { NO_CAPABILITIES, type PlaybackSource, type Snapshot, type TrackInfo } from './types';
 
@@ -32,17 +32,36 @@ export function sortLibrary(list: LibraryTrack[]): LibraryTrack[] {
   );
 }
 
+const MIME: Record<string, string> = {
+  mp3: 'audio/mpeg',
+  flac: 'audio/flac',
+  m4a: 'audio/mp4',
+  mp4: 'audio/mp4',
+  aac: 'audio/aac',
+  ogg: 'audio/ogg',
+  oga: 'audio/ogg',
+  opus: 'audio/ogg',
+  wav: 'audio/wav',
+};
+
+/** Medientyp nach der Dateiendung; das asset:-Protokoll liefert ihn nicht immer passend. */
+export const mimeType = (path: string): string => MIME[path.slice(path.lastIndexOf('.') + 1).toLowerCase()] ?? '';
+
 /** Eigene Musikdateien aus den gewählten Ordnern. */
 export class LocalSource extends AudioSource {
   readonly kind = 'local' as const;
   private paths = new Map<string, string>();
   private off: (() => void) | null = null;
   private run = 0;
+  /** blob:-Adressen der geladenen Dateien (nur Linux), die jüngste zuletzt. */
+  private blobs: string[] = [];
+  private fetching: AbortController | null = null;
 
   constructor(
     private folders: string[],
     private notice: (n: Notice) => void,
     private onLibrary: () => void,
+    private viaBlob = linux,
   ) {
     super();
   }
@@ -56,7 +75,9 @@ export class LocalSource extends AudioSource {
   override stop(): void {
     this.run++;
     this.off?.();
+    this.fetching?.abort();
     super.stop();
+    this.release(0);
   }
 
   async scan(folders: string[]): Promise<void> {
@@ -84,11 +105,37 @@ export class LocalSource extends AudioSource {
 
   protected resolve(id: string): Promise<string> {
     const p = this.paths.get(id);
-    return p ? Promise.resolve(fileUrl(p)) : Promise.reject(new Error('missing'));
+    if (!p) return Promise.reject(new Error('missing'));
+    return this.viaBlob ? this.read(p) : Promise.resolve(fileUrl(p));
+  }
+
+  /** Die neue Datei hängt am Audio-Element, die früheren werden nicht mehr gebraucht. */
+  protected override onLoaded(): void {
+    this.release(1);
+  }
+
+  /**
+   * Der Medienspieler von WebKitGTK (GStreamer) kann nicht aus dem asset:-Protokoll lesen.
+   * Die Datei wird deshalb ganz geholt und als blob:-Adresse übergeben.
+   */
+  private async read(path: string): Promise<string> {
+    this.fetching?.abort(); // überholte Titel nicht zu Ende lesen
+    const { signal } = (this.fetching = new AbortController());
+    const res = await fetch(fileUrl(path), { signal });
+    if (!res.ok) throw new Error(`Datei nicht lesbar (${res.status})`);
+    const data = await res.blob();
+    signal.throwIfAborted();
+    const url = URL.createObjectURL(new Blob([data], { type: mimeType(path) }));
+    this.blobs.push(url);
+    return url;
+  }
+
+  private release(keep: number): void {
+    for (const url of this.blobs.splice(0, this.blobs.length - keep)) URL.revokeObjectURL(url);
   }
 }
 
-/** Zeigt, was ein lokaler Windows-Player gerade abspielt, und steuert ihn über die Windows-Mediensteuerung. */
+/** Zeigt, was ein lokaler Player gerade abspielt, und steuert ihn über die Mediensteuerung des Systems (Windows, unter Linux MPRIS2). */
 export class SystemMediaSource implements PlaybackSource {
   readonly kind = 'local' as const;
   private notify: (s: Partial<Snapshot>) => void = () => {};

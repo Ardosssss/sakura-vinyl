@@ -1,10 +1,19 @@
 //! Sakura Vinyl – nativer Teil: Fenster, Tray, Bibliothek, Spotify, Systemstatus.
+#[cfg_attr(windows, path = "windows/credentials.rs")]
+#[cfg_attr(target_os = "linux", path = "linux/credentials.rs")]
 mod credentials;
+#[cfg_attr(windows, path = "windows/desktop.rs")]
+#[cfg_attr(target_os = "linux", path = "linux/desktop.rs")]
+mod desktop;
 mod error;
 mod library;
+#[cfg_attr(windows, path = "windows/media.rs")]
+#[cfg_attr(target_os = "linux", path = "linux/media.rs")]
 mod media;
 mod settings;
 mod spotify;
+#[cfg_attr(windows, path = "windows/system.rs")]
+#[cfg_attr(target_os = "linux", path = "linux/system.rs")]
 mod system;
 mod tray;
 mod window;
@@ -14,6 +23,7 @@ use tauri_plugin_autostart::MacosLauncher;
 
 #[allow(clippy::missing_panics_doc)]
 pub fn run() {
+    desktop::prepare();
     let context = tauri::generate_context!();
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| window::summon(app)))
